@@ -1,11 +1,23 @@
 # Contributing
 
+This repository publishes the eligibility list for SnapSoft's cost reporter. It is public so that customers'
+deployments can download the releases; it does not take outside contributions. Only the maintainers can merge and
+release.
+
 ## Working agreement
 
-- No direct pushes to `main`; GitHub enforces this. Every change goes through a pull request.
-- No merge until the `CI` check has passed on the pull request's latest commit; GitHub enforces this too.
-- Every pull request is reviewed by a maintainer before it merges. GitHub does not require an approval, because
-  authors cannot approve their own pull requests and the repository has few maintainers.
+GitHub enforces these with repository rulesets:
+
+- No direct pushes to `main`, for anyone. Every change goes through a pull request, squash-merged.
+- No merge until the `CI` check has passed on the pull request's up-to-date commit and every review conversation is
+  resolved. No one can skip this.
+- A pull request needs one maintainer's approval. Maintainers may merge their own pull requests without it, because
+  GitHub does not let authors approve their own; they review their own diff instead.
+- Workflows on pull requests from outside contributors only run after a maintainer approves them.
+- Releases are immutable: a published version never changes.
+
+Kept by the maintainers:
+
 - A change to the rules is checked against the [AWS list](README.md#source) by a second maintainer.
 - Commits are GPG-signed.
 
