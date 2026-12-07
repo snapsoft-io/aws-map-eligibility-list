@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/snapsoft-io/aws-map-eligibility-list/schema/map_eligibility.schema.json",
+  "title": "AWS MAP eligibility rules",
+  "description": "Rules keyed by the SERVICE dimension name AWS Cost Explorer reports, refined by usage type. Patterns are Python regular expressions matched with search.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["source", "source_version", "version", "comment", "global_exclude_usage", "services", "ineligible_services"],
+  "properties": {
+    "source": {
+      "description": "The AWS MAP Included Services list (PDF) the rules follow.",
+      "type": "string",
+      "pattern": "^https://"
+    },
+    "source_version": {
+      "description": "The 'Last Updated' date of that list.",
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "version": {
+      "description": "This release: source_version, plus .N for a fix to the same list. Equals the release tag.",
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}(\\.[1-9]\\d*)?$"
+    },
+    "source_sha256": {
+      "description": "SHA-256 of the text extracted from the list these rules were checked against, set by the weekly check.",
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "comment": {"type": "string"},
+    "global_exclude_usage": {
+      "description": "Usage-type patterns that are never eligible, for any service.",
+      "$ref": "#/$defs/patterns"
+    },
+    "services": {
+      "description": "Eligible services, keyed by Cost Explorer service name.",
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {"$ref": "#/$defs/service"}
+    },
+    "ineligible_services": {
+      "description": "Services known not to be eligible, so they are not reported as unclassified.",
+      "type": "array",
+      "items": {"type": "string", "minLength": 1},
+      "uniqueItems": true
+    }
+  },
+  "$defs": {
+    "patterns": {
+      "type": "array",
+      "items": {"type": "string", "minLength": 1},
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "service": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["product_code"],
+      "properties": {
+        "product_code": {
+          "description": "The list's product service code.",
+          "type": "string",
+          "minLength": 1
+        },
+        "include_usage": {
+          "description": "If given, only usage types matching one of these count.",
+          "$ref": "#/$defs/patterns"
+        },
+        "exclude_usage": {
+          "description": "Usage types matching one of these do not count.",
+          "$ref": "#/$defs/patterns"
+        },
+        "note": {"type": "string"}
+      }
+    }
+  }
+}

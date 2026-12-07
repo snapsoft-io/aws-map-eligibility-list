@@ -1,0 +1,13 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+
+# Local overrides
+mise.local.toml
+
+# Local planning notes (Jira is the source of truth)
+.claude/

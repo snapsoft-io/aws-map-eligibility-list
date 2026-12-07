@@ -1,0 +1,37 @@
+[tools]
+uv = "0.13.9"
+
+[tasks.setup]
+description = "Install dependencies"
+run = "mise x -- uv sync"
+
+[tasks.fmt]
+description = "Format and auto-fix"
+run = """
+#!/usr/bin/env bash
+set -euo pipefail
+mise x -- uv run ruff format
+mise x -- uv run ruff check --fix
+"""
+
+[tasks.pre-commit-install]
+description = "Install the git pre-commit hook"
+run = "mise x -- uv run pre-commit install"
+
+[tasks.pre-commit-run-all]
+description = "All pre-commit hooks on all files: hygiene, gitleaks, ruff, pyright, lock check"
+run = "mise x -- uv run pre-commit run --all-files --show-diff-on-failure"
+
+[tasks.test]
+description = "Unit tests: schema, rule invariants, known cases, canonical format (no network)"
+run = "mise x -- uv run pytest -q"
+
+[tasks.ci]
+description = "What the CI workflow runs: locked install, all hooks, tests"
+run = """
+#!/usr/bin/env bash
+set -euo pipefail
+mise x -- uv sync --frozen
+echo '::: pre-commit :::' && mise run pre-commit-run-all
+echo '::: test :::' && mise run test
+"""
