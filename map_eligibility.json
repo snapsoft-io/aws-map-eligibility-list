@@ -1,6 +1,7 @@
 {
   "source": "https://s3-us-west-2.amazonaws.com/map-2.0-customer-documentation/included-services/MAP_Included_Services_List.pdf",
   "source_version": "2026-10-26",
+  "version": "2026-10-26",
   "comment": "Services are keyed by the SERVICE dimension name Cost Explorer reports, not the PDF's product code. A usage line is eligible when its service is listed here, it matches include_usage (if given), and it matches neither exclude_usage nor global_exclude_usage. Services in neither list are reported as unclassified so someone adds them.",
   "global_exclude_usage": [
     "DataTransfer",

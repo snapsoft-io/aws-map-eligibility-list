@@ -1,0 +1,40 @@
+[project]
+name = "aws-map-eligibility-list"
+version = "0"
+description = "Checks for the AWS MAP eligibility rules (map_eligibility.json)"
+requires-python = ">=3.14"
+dependencies = [
+    "jsonschema==4.25.1",
+]
+
+[dependency-groups]
+dev = [
+    "pre-commit==4.7.0",
+    "pyright==1.1.402",
+    "pytest==8.3.3",
+    "pytest-cov==6.0.0",
+    "ruff==0.15.19",
+]
+
+[tool.uv]
+# Not a distributable package: the rules file is the product, the code only checks it.
+package = false
+
+[tool.pyright]
+pythonVersion = "3.14"
+include = ["src", "tests"]
+extraPaths = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "--cov=eligibility_list --cov-report=term-missing --cov-fail-under=80"
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W", "N", "UP"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["eligibility_list"]
