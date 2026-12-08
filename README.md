@@ -53,7 +53,17 @@ Cost Explorer cannot separate these charges, so the rules approximate:
   service names (for example "... (Amazon Bedrock Edition)"); the rules do not list them, so they are reported as
   unclassified. Refining this needs real Bedrock usage data.
 
-## Changes
+## Changes and releases
 
-Changes go through pull requests; see [CONTRIBUTING.md](CONTRIBUTING.md). [CHANGELOG.md](CHANGELOG.md) has one
-entry per release, which becomes the release notes.
+- **Weekly check** (`.github/workflows/aws-list-check.yml`, Monday 05:00 UTC): downloads the AWS list and compares
+  its "Last Updated" date and text with `source_version` and `source_sha256`. When the list changed, one Claude call
+  (pinned model, no fallback to another model) proposes the new rules and a changelog entry; code sets the version
+  fields, validates the result with the same checks as CI and opens a pull request with the rule diff and the points
+  a maintainer must check. An unchanged list costs nothing. Any failure opens an issue for the maintainers.
+- **Review:** a maintainer checks the pull request against the AWS list and merges it; see
+  [CONTRIBUTING.md](CONTRIBUTING.md).
+- **Release** (`.github/workflows/release.yml`): a merge that changes `map_eligibility.json` publishes its `version`
+  as an immutable release, with the rules, their SHA-256 and the [CHANGELOG.md](CHANGELOG.md) entry as notes.
+
+Run the check locally with `mise run check-aws-list <output-dir>` (needs `ANTHROPIC_API_KEY` when the list changed;
+it rewrites `map_eligibility.json` and `CHANGELOG.md`).

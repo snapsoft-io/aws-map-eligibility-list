@@ -26,12 +26,30 @@ run = "mise x -- uv run pre-commit run --all-files --show-diff-on-failure"
 description = "Unit tests: schema, rule invariants, known cases, canonical format (no network)"
 run = "mise x -- uv run pytest -q"
 
+[tasks.release-check]
+description = "The rules' version is consistent with the released tags (needs the tags: fetch-depth 0 in CI)"
+env = { PYTHONPATH = "{{config_root}}/src" }
+run = "mise x -- uv run python -m eligibility_list.release --check"
+
+[tasks.release-plan]
+description = "Decide whether main needs a release; write its assets to the given directory (release workflow)"
+env = { PYTHONPATH = "{{config_root}}/src" }
+usage = 'arg "<output_dir>"'
+run = "mise x -- uv run python -m eligibility_list.release --output-dir \"$usage_output_dir\""
+
+[tasks.check-aws-list]
+description = "Weekly AWS list check: needs ANTHROPIC_API_KEY when the list changed; writes the PR files to the given directory"
+env = { PYTHONPATH = "{{config_root}}/src" }
+usage = 'arg "<output_dir>"'
+run = "mise x -- uv run python -m eligibility_list.check_aws_list --output-dir \"$usage_output_dir\""
+
 [tasks.ci]
-description = "What the CI workflow runs: locked install, all hooks, tests"
+description = "What the CI workflow runs: locked install, all hooks, tests, release consistency"
 run = """
 #!/usr/bin/env bash
 set -euo pipefail
 mise x -- uv sync --frozen
 echo '::: pre-commit :::' && mise run pre-commit-run-all
 echo '::: test :::' && mise run test
+echo '::: release check :::' && mise run release-check
 """

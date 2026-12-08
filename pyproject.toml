@@ -4,7 +4,9 @@ version = "0"
 description = "Checks for the AWS MAP eligibility rules (map_eligibility.json)"
 requires-python = ">=3.14"
 dependencies = [
+    "anthropic==2.18.0",
     "jsonschema==4.25.1",
+    "pypdf==7.3.1",
 ]
 
 [dependency-groups]
@@ -23,7 +25,7 @@ package = false
 [tool.pyright]
 pythonVersion = "3.14"
 include = ["src", "tests"]
-extraPaths = ["src"]
+extraPaths = ["src", "tests"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
