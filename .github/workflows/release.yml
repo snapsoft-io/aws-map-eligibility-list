@@ -1,0 +1,75 @@
+name: Release
+
+# A merge to main that changes map_eligibility.json publishes its version (CSLB-293): tag = version, assets = the
+# rules and their SHA-256, notes = the CHANGELOG.md entry. The release is created as a draft, the assets attached,
+# then published, because immutable releases cannot take assets after publishing. A version that is already
+# released needs nothing; one that is released with different rules fails (CI checks that before the merge too).
+
+on:
+  push:
+    branches: [main]
+    paths: [map_eligibility.json]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0 # the plan compares the rules with the released tags
+      - uses: jdx/mise-action@236a21c3b91f5db6d4e174b348674a0f0caac06d # v5.2.9
+      - name: Plan
+        id: plan
+        run: |
+          mise x -- uv sync --frozen
+          mise run release-plan "$RUNNER_TEMP/release"
+      - name: Publish
+        if: steps.plan.outputs.release == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ steps.plan.outputs.version }}
+        run: |
+          set -euo pipefail
+          dir="$RUNNER_TEMP/release"
+          gh release create "$VERSION" --draft --title "$VERSION" --notes-file "$dir/notes.md" --target "$GITHUB_SHA" \
+            "$dir/map_eligibility.json" "$dir/map_eligibility.json.sha256"
+          gh release edit "$VERSION" --draft=false --latest
+
+  report-failure:
+    needs: release
+    if: failure()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - name: Open or update the failure issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          title="Release failed"
+          number="$(gh issue list --state open --search "in:title \"$title\"" --json number --jq '.[0].number // empty')"
+          if [ -n "$number" ]; then
+            gh issue comment "$number" --body "Failed again: $RUN_URL"
+          else
+            gh issue create --title "$title" --assignee vverecke-snapsoft,sazecis \
+              --body "Publishing the release of main failed: $RUN_URL. Customers still get the previous release. Close this issue once the release is published (rerun the workflow)."
+          fi
