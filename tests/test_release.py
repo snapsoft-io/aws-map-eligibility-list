@@ -15,6 +15,7 @@ from eligibility_list.release import ReleaseError, assets, plan
 from eligibility_list.rules import RULES_FILE, load_json
 
 RULES = load_json(RULES_FILE)
+VERSION = RULES["version"]
 
 
 def _tagged(data: dict[str, Any]):
@@ -23,14 +24,14 @@ def _tagged(data: dict[str, Any]):
 
 def test_released_version_with_the_same_rules_needs_no_release() -> None:
     without_version = {k: v for k, v in RULES.items() if k != "version"}  # as release 2026-10-26 was published
-    assert plan(RULES, ["2026-10-26"], _tagged(without_version)).release is False
+    assert plan(RULES, [VERSION], _tagged(without_version)).release is False
 
 
 def test_changed_rules_under_a_released_version_are_refused() -> None:
     changed = copy.deepcopy(RULES)
     changed["ineligible_services"].append("Amazon Something")
-    with pytest.raises(ReleaseError, match="differ from release 2026-10-26"):
-        plan(changed, ["2026-10-26"], _tagged(RULES))
+    with pytest.raises(ReleaseError, match=f"differ from release {VERSION}"):
+        plan(changed, [VERSION], _tagged(RULES))
 
 
 def test_a_new_version_is_released() -> None:
@@ -39,8 +40,9 @@ def test_a_new_version_is_released() -> None:
 
 
 def test_a_version_older_than_the_latest_release_is_refused() -> None:
+    older = RULES | {"source_version": "2026-10-26", "version": "2026-10-26"}
     with pytest.raises(ReleaseError, match="not newer than release 2026-12-02"):
-        plan(RULES, ["2026-12-02"], _tagged(RULES))
+        plan(older, ["2026-12-02"], _tagged(RULES))
 
 
 def test_assets_carry_the_rules_their_checksum_and_the_notes(tmp_path: Path) -> None:
