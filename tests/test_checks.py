@@ -51,12 +51,12 @@ def test_reports_a_pattern_that_does_not_compile(rules: dict[str, Any]) -> None:
 
 
 def test_reports_a_version_for_another_list(rules: dict[str, Any]) -> None:
-    rules["version"] = "2026-12-02"
+    rules["source_version"], rules["version"] = "2026-10-26", "2026-12-02"
     assert problems(rules, SCHEMA, CASES) == ["version 2026-12-02 is not for source_version 2026-10-26"]
 
 
 def test_accepts_a_fix_release_for_the_same_list(rules: dict[str, Any]) -> None:
-    rules["version"] = "2026-10-26.1"
+    rules["version"] = f"{rules['source_version']}.1"
     assert problems(rules, SCHEMA, CASES) == []
 
 

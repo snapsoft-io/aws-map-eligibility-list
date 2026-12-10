@@ -1,7 +1,8 @@
 {
   "source": "https://s3-us-west-2.amazonaws.com/map-2.0-customer-documentation/included-services/MAP_Included_Services_List.pdf",
-  "source_version": "2026-10-26",
-  "version": "2026-10-26",
+  "source_version": "2026-12-07",
+  "version": "2026-12-07",
+  "source_sha256": "acc9e7d782bfce8caccfefc7b1992389b7db8175550c260a19782e7dba91911d",
   "comment": "Services are keyed by the SERVICE dimension name Cost Explorer reports, not the PDF's product code. A usage line is eligible when its service is listed here, it matches include_usage (if given), and it matches neither exclude_usage nor global_exclude_usage. Services in neither list are reported as unclassified so someone adds them.",
   "global_exclude_usage": [
     "DataTransfer",
@@ -54,7 +55,7 @@
     "Amazon Redshift": {"product_code": "AmazonRedshift"},
     "Amazon Relational Database Service": {"product_code": "AmazonRDS", "note": "Excludes Db2 licensing fees"},
     "Amazon Route 53": {"product_code": "AmazonRoute53", "exclude_usage": ["Resolver", "TrafficFlow", "Policy", "Cidr"], "note": "Excludes Route 53 Resolver, Traffic Flow and CIDR block storage"},
-    "Amazon Simple Storage Service": {"product_code": "AmazonS3", "include_usage": ["TimedStorage"], "note": "Storage cost only, all tiers; excludes requests"},
+    "Amazon Simple Storage Service": {"product_code": "AmazonS3", "include_usage": ["TimedStorage"], "exclude_usage": ["GDA"], "note": "Storage cost only, all tiers except S3 Glacier Deep Archive (always excluded); excludes requests"},
     "Amazon SageMaker": {"product_code": "AmazonSageMaker"},
     "AWS Secrets Manager": {"product_code": "AWSSecretsManager"},
     "AWS Security Hub": {"product_code": "AWSSecurityHub"},
@@ -97,6 +98,10 @@
     "Amazon Detective",
     "AWS X-Ray",
     "AWS Amplify",
-    "AWS Shield"
+    "AWS Shield",
+    "AWS Business Support+",
+    "AWS Storage Gateway Deep Archive",
+    "Amazon EKS Anywhere",
+    "Alexa Web Information Service"
   ]
 }

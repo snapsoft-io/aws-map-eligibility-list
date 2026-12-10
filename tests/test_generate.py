@@ -27,7 +27,7 @@ def test_request_pins_the_model_and_names_no_fallback() -> None:
 def test_request_sends_the_pdf_and_the_current_rules() -> None:
     document, instructions = request(AWS_LIST, RULES, "the README rules")["messages"][0]["content"]
     assert document["source"] == {"type": "base64", "media_type": "application/pdf", "data": "JVBERi1mYWtl"}
-    assert '"source_version": "2026-10-26"' in instructions["text"]
+    assert f'"source_version": "{RULES["source_version"]}"' in instructions["text"]
     assert "the README rules" in instructions["text"]
     assert '"Last Updated" 2026-12-02' in instructions["text"]
 

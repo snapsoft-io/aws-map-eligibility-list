@@ -37,8 +37,11 @@ the rules must give.
 
 ### Source
 
-Only the "AWS Migrations Included Services" table of the AWS list is used, not "Included Services for DB&A" or
-"SAP and Oracle Applications". The list names services by product code; the rules map them to the service names
+Only the "AWS Migrations Included Services" table and the "Always excluded list" of the AWS list are used, not
+"Included Services for DB&A" or "SAP and Oracle Applications". Entries of the "Always excluded list" that Cost
+Explorer reports as a service of their own are in `ineligible_services`; those billed under an eligible service (S3
+Glacier Deep Archive) are that service's `exclude_usage`. Entries that do not show up as usage lines of their own
+(AWS Professional Services, Training, Certification, Beta Services) have no rule. The list names services by product code; the rules map them to the service names
 Cost Explorer reports, which can differ (for example `AmazonEC2` is billed under both "Amazon Elastic Compute Cloud -
 Compute" and "EC2 - Other").
 
@@ -51,7 +54,9 @@ Cost Explorer cannot separate these charges, so the rules approximate:
 - **Amazon Bedrock:** every charge under "Amazon Bedrock" counts as eligible, while the AWS list makes only its listed
   foundation models eligible. Models that AWS bills through AWS Marketplace appear in Cost Explorer under their own
   service names (for example "... (Amazon Bedrock Edition)"); the rules do not list them, so they are reported as
-  unclassified. Refining this needs real Bedrock usage data.
+  unclassified. Refining this needs real Bedrock usage data. The AWS list excludes AWS Marketplace spend, except
+  Marketplace Private Offers for Bedrock third-party models in MAP deals finalized after 8 December 2026; as a
+  date-based entry, that exception is not applied, and Marketplace products stay unclassified.
 
 ## Changes and releases
 
